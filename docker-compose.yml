@@ -1,0 +1,116 @@
+# EagleEye Unified - Full Stack Docker Compose
+# Services: MongoDB, Backend, Face Service, Proctor Service, Analytics Service, Frontend
+
+version: '3.9'
+
+services:
+
+  # ─── Database ───────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: eagleeye_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: eagleeye
+      MONGO_INITDB_ROOT_PASSWORD: eagleeye123
+      MONGO_INITDB_DATABASE: eagleeye
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - eagleeye_net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Node.js Backend ─────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: eagleeye_backend
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: production
+      MONGO_URI: mongodb://eagleeye:eagleeye123@mongodb:27017/eagleeye?authSource=admin
+      JWT_SECRET: eagleeye_super_secret_jwt_key_2026
+      CLIENT_URL: http://localhost:3000
+      FACE_SERVICE_URL: http://face_service:8001
+      PROCTOR_SERVICE_URL: http://proctor_service:8002
+      ANALYTICS_SERVICE_URL: http://analytics_service:8003
+      BACKEND_PORT: 4000
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - eagleeye_net
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+  # ─── React Frontend ───────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    container_name: eagleeye_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - eagleeye_net
+
+  # ─── Face Recognition Service ────────────────────────────
+  face_service:
+    build:
+      context: .
+      dockerfile: docker/face_service.Dockerfile
+    container_name: eagleeye_face
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    networks:
+      - eagleeye_net
+    volumes:
+      - face_models:/app/models
+
+  # ─── Proctor Service (YOLOv8) ────────────────────────────
+  proctor_service:
+    build:
+      context: .
+      dockerfile: docker/proctor_service.Dockerfile
+    container_name: eagleeye_proctor
+    restart: unless-stopped
+    ports:
+      - "8002:8002"
+    networks:
+      - eagleeye_net
+    volumes:
+      - yolo_models:/app/models
+
+  # ─── Analytics Service ───────────────────────────────────
+  analytics_service:
+    build:
+      context: .
+      dockerfile: docker/analytics_service.Dockerfile
+    container_name: eagleeye_analytics
+    restart: unless-stopped
+    ports:
+      - "8003:8003"
+    networks:
+      - eagleeye_net
+
+volumes:
+  mongo_data:
+  face_models:
+  yolo_models:
+
+networks:
+  eagleeye_net:
+    driver: bridge

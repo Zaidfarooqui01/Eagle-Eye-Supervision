@@ -1,0 +1,64 @@
+# Virtual Environment
+venv-eagleeye-311/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Logs
+*.log
+
+# Environment variables
+.env
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Build / dist
+build/
+dist/
+*.egg-info/
+
+# ML / temp files
+*.h5
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# Dataset (optional - if large files)
+data/
+datasets/
+
+# Node.js dependencies
+node_modules/
+
+# Frontend build files
+frontend/dist/
+frontend/build/
+
+# Docker files
+docker-compose.override.yml
+
+# Postman collections
+*.postman_collection.json
+
+# Temporary files
+*.tmp
+*.swp
+
+# OS-specific files
+.Spotlight-V100
+.Trashes
